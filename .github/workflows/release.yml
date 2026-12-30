@@ -22,6 +22,10 @@ permissions:
 jobs:
   publicar:
     runs-on: windows-latest
+    # Como variable de entorno y no con ${{ }} dentro de los comandos: así el
+    # nombre de la etiqueta se trata siempre como texto, nunca como código.
+    env:
+      TAG: ${{ github.ref_name }}
     steps:
       # Acciones fijadas por SHA (la etiqueta va en el comentario): una etiqueta
       # se puede mover, un SHA no. Dependabot las mantiene al día.
@@ -53,7 +57,6 @@ jobs:
       - name: Crear la release en borrador
         shell: bash
         run: |
-          TAG="${{ github.ref_name }}"
           if gh release view "$TAG" > /dev/null 2>&1; then
             echo "La release $TAG ya existe; se reutiliza."
           else
@@ -73,7 +76,6 @@ jobs:
       - name: Comprobar archivos de la release
         shell: bash
         run: |
-          TAG="${{ github.ref_name }}"
           VERSION="${TAG#v}"
           ASSETS=$(gh release view "$TAG" --json assets --jq '.assets[].name')
           echo "$ASSETS"
@@ -89,6 +91,7 @@ jobs:
       # La release se ha creado como BORRADOR: hay que publicarla para que el
       # auto-updater de las apps instaladas la vea.
       - name: Publicar la release (quitar borrador)
-        run: gh release edit "${{ github.ref_name }}" --draft=false
+        shell: bash
+        run: gh release edit "$TAG" --draft=false
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

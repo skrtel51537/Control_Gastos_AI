@@ -15,6 +15,11 @@ updates:
       # Las versiones mayores (cambios incompatibles) llegan por separado.
       menores:
         update-types: [minor, patch]
+      # Los arreglos de seguridad también llegan juntos: por separado, cada uno
+      # fallaba el CI por las vulnerabilidades que arreglaban los demás.
+      seguridad:
+        applies-to: security-updates
+        patterns: ['*']
 
   # Acciones de GitHub usadas en los workflows (.github/workflows).
   - package-ecosystem: github-actions
