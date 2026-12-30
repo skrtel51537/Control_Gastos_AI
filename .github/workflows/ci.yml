@@ -46,9 +46,30 @@ jobs:
       - name: Compilar
         run: npm run build
 
+  # Aparte de "calidad" para distinguir de un vistazo un aviso de seguridad
+  # nuevo en una librería (puede salir sin tocar nada) de un fallo de la app.
+  seguridad:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          check-latest: true
+          cache: npm
+
+      # Sin ejecutar scripts de instalación: aquí solo se consultan versiones.
+      - name: Instalar dependencias
+        run: npm ci --ignore-scripts
+
       - name: Vulnerabilidades en dependencias de la app
         run: npm audit --omit=dev
 
       # npm audit no revisa Electron (es devDependency aunque va en el instalador).
+      # Se comprueba aunque la auditoría anterior haya fallado.
       - name: Electron con soporte de seguridad
+        if: ${{ !cancelled() }}
         run: node scripts/check-electron-support.mjs
