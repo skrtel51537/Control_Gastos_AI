@@ -162,7 +162,15 @@ versión más nueva de su rama.
 **Avisos automáticos:** Dependabot (`.github/dependabot.yml`) propone cada mes las
 actualizaciones de dependencias y de las acciones de GitHub como pull requests,
 que pasan el CI antes de fusionarse. Las alertas de seguridad urgentes llegan por
-email desde la pestaña *Security* del repositorio.
+email desde la pestaña *Security* del repositorio, y sus arreglos, juntos en un
+solo pull request. En el CI, un fallo en *seguridad* es un aviso en una librería o
+en Electron; un fallo en *calidad* es un problema de la propia app.
+
+**Versiones forzadas (`overrides` en `package.json`):** `electron-builder` 26 y
+`electron-updater` 6 piden versiones de `semver`, `tar` y `minimatch` con
+vulnerabilidades conocidas, así que se fuerzan las corregidas. Al actualizar
+cualquiera de los dos, probar a quitar los `overrides`: si `npm audit` sigue
+limpio, ya no hacen falta.
 
 ## Medidas de seguridad de la app
 
